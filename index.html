@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Architect Prep</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Claude Architect <span>Prep</span></div>
+  <nav>
+    <button class="tab active" data-view="practice">Practice</button>
+    <button class="tab" data-view="search">Search</button>
+    <button class="tab" data-view="stats">Progress</button>
+  </nav>
+</header>
+
+<main>
+  <!-- PRACTICE -->
+  <section id="view-practice" class="view active">
+    <div class="toolbar">
+      <label>Pool
+        <select id="pool">
+          <option value="all">All questions</option>
+          <option value="unseen">Not attempted yet</option>
+          <option value="wrong">Ones I got wrong</option>
+        </select>
+      </label>
+      <button id="shuffle" class="ghost">New random round</button>
+      <div class="score" id="score"></div>
+    </div>
+
+    <article class="card" id="card">
+      <div class="meta"><span id="qnum"></span><span id="qpos"></span></div>
+      <p class="stem" id="stem"></p>
+      <div class="note" id="note" hidden></div>
+      <div class="options" id="options"></div>
+      <div class="result" id="result" hidden>
+        <div class="verdict" id="verdict"></div>
+        <h3>Explanation</h3>
+        <p id="explanation"></p>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="prev">← Previous</button>
+        <button id="next">Next →</button>
+      </div>
+      <p class="hint">Keys: <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>→</kbd>/<kbd>Enter</kbd> next · <kbd>←</kbd> previous</p>
+    </article>
+    <div class="empty" id="empty" hidden>Nothing in this pool yet. Pick another pool above.</div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="view-search" class="view">
+    <input id="q" type="search" placeholder="Type words you remember, or a question number like 42…" autocomplete="off">
+    <div class="count" id="count"></div>
+    <ul class="results" id="results"></ul>
+  </section>
+
+  <!-- STATS -->
+  <section id="view-stats" class="view">
+    <div class="stats" id="stats"></div>
+    <button class="ghost danger" id="reset">Reset all progress</button>
+  </section>
+</main>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
