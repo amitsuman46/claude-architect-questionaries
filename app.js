@@ -27,6 +27,17 @@
     render();
   }
 
+  // wrap each key phrase (first occurrence) in <u class="key">, merging overlaps
+  function underlineKeys(text, keys) {
+    const ranges = keys.map(k => { const i = text.indexOf(k); return i < 0 ? null : [i, i + k.length]; })
+      .filter(Boolean).sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    ranges.forEach(r => { const m = merged[merged.length - 1]; if (m && r[0] <= m[1]) m[1] = Math.max(m[1], r[1]); else merged.push(r); });
+    let out = '', at = 0;
+    merged.forEach(([s, e]) => { out += esc(text.slice(at, s)) + '<u class="key">' + esc(text.slice(s, e)) + '</u>'; at = e; });
+    return out + esc(text.slice(at));
+  }
+
   function render() {
     const empty = deck.length === 0;
     $('card').hidden = empty; $('empty').hidden = !empty;
@@ -35,7 +46,7 @@
     const q = byId.get(deck[pos]);
     $('qnum').textContent = `Question ${q.id}`;
     $('qpos').textContent = `${pos + 1} / ${deck.length}`;
-    $('stem').textContent = q.q;
+    $('stem').innerHTML = underlineKeys(q.q, (window.KEYS || {})[q.id] || []);
     $('note').hidden = !q.note; $('note').textContent = q.note ? '⚠ ' + q.note : '';
 
     const box = $('options'); box.innerHTML = '';
