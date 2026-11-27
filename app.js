@@ -19,13 +19,19 @@
     let ids = QS.map(q => q.id);
     if (pool === 'unseen') ids = ids.filter(id => !progress[id]);
     if (pool === 'wrong') ids = ids.filter(id => progress[id] && !progress[id].last);
-    deck = shuffle(ids); pos = 0; picked = {};
+    const seq = $('order').value === 'seq';
+    deck = seq ? ids.sort((a, b) => a - b) : shuffle(ids); pos = 0; picked = {};
     if (startId != null) {
-      deck = deck.filter(id => id !== startId);
-      deck.unshift(startId);
+      if (seq) pos = Math.max(0, deck.indexOf(startId));
+      else { deck = deck.filter(id => id !== startId); deck.unshift(startId); }
     }
     render();
   }
+
+  // order preference + where you left off in sequential mode (per browser)
+  const ORDER_KEY = 'cca-order-v1', SEQ_POS_KEY = 'cca-seq-pos-v1';
+  try { const o = localStorage.getItem(ORDER_KEY); if (o) $('order').value = o; } catch (_) {}
+  const lastSeqId = () => { try { return +localStorage.getItem(SEQ_POS_KEY) || null; } catch (_) { return null; } };
 
   // wrap each key phrase (first occurrence) in <u class="key">, merging overlaps
   function underlineKeys(text, keys) {
@@ -46,6 +52,7 @@
     const q = byId.get(deck[pos]);
     $('qnum').textContent = `Question ${q.id}`;
     $('qpos').textContent = `${pos + 1} / ${deck.length}`;
+    if ($('order').value === 'seq') { try { localStorage.setItem(SEQ_POS_KEY, q.id); } catch (_) {} }
     $('stem').innerHTML = underlineKeys(q.q, (window.KEYS || {})[q.id] || []);
     $('note').hidden = !q.note; $('note').textContent = q.note ? '⚠ ' + q.note : '';
 
@@ -104,6 +111,10 @@
   $('next').onclick = () => go(1);
   $('shuffle').onclick = () => buildDeck();
   $('pool').onchange = () => buildDeck();
+  $('order').onchange = () => {
+    try { localStorage.setItem(ORDER_KEY, $('order').value); } catch (_) {}
+    buildDeck($('order').value === 'seq' ? lastSeqId() : null);
+  };
 
   document.addEventListener('keydown', e => {
     if (!$('view-practice').classList.contains('active') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -195,5 +206,5 @@
   }
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
 
-  buildDeck();
+  buildDeck($('order').value === 'seq' ? lastSeqId() : null);
 })();
