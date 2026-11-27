@@ -109,9 +109,12 @@
 
   $('prev').onclick = () => go(-1);
   $('next').onclick = () => go(1);
-  $('shuffle').onclick = () => buildDeck();
-  $('pool').onchange = () => buildDeck();
+  // blur after use so keyboard shortcuts (Space/Enter/arrows/A–D) go to the quiz,
+  // not back to the focused button/select (which re-restarted or changed order)
+  $('shuffle').onclick = () => { $('shuffle').blur(); buildDeck(); };
+  $('pool').onchange = () => { $('pool').blur(); buildDeck(); };
   $('order').onchange = () => {
+    $('order').blur();
     try { localStorage.setItem(ORDER_KEY, $('order').value); } catch (_) {}
     buildDeck($('order').value === 'seq' ? lastSeqId() : null);
   };
